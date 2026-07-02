@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>picify AI — Photo Enhancer</title>
+    <meta name="description" content="Restore, upscale and beautify photos with AI. Powered by GFPGAN and Real-ESRGAN." />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./script.js"></script>
+  </head>
+  <body>
+
+    <!-- ===== NAV ===== -->
+    <nav>
+      <a class="nav-logo" href="#">
+        <div class="logo-icon">✦</div>
+        picify AI
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#how">How it works</a>
+        <button class="nav-cta" onclick="document.getElementById('upload-zone').scrollIntoView({behavior:'smooth'})">Try Now</button>
+      </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="hero-badge">
+        <div class="badge-dot"></div>
+        Powered by GFPGAN &amp; Real-ESRGAN
+      </div>
+      <h1>
+        Restore &amp; Enhance<br>
+        <span class="gradient-text">Photos with AI</span>
+      </h1>
+      <p>Upload any blurry, low-res, or damaged photo. Our AI restores faces, upscales resolution, and brings every detail back to life.</p>
+    </section>
+
+    <!-- ===== MAIN APP ===== -->
+    <div class="app-container">
+
+      <!-- Upload Zone -->
+      <div class="upload-zone" id="upload-zone">
+        <div class="upload-icon">📷</div>
+        <div class="upload-title">Drop your photo here</div>
+        <div class="upload-sub">or click to browse your files</div>
+        <button class="btn-upload" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+          ⬆ Choose Image
+        </button>
+        <div class="upload-formats">
+          <span class="format-badge">JPG</span>
+          <span class="format-badge">PNG</span>
+          <span class="format-badge">WEBP</span>
+          <span class="format-badge">HEIC</span>
+          <span class="format-badge">up to 20MB</span>
+        </div>
+        <input type="file" id="file-input" accept="image/*" />
+      </div>
+
+      <!-- Controls Panel (shown after image selected) -->
+      <div class="controls-panel" id="controls-panel">
+        <div class="controls-header">
+          <div class="controls-title">Enhancement Settings</div>
+          <div class="file-chip" id="file-chip">photo.jpg</div>
+        </div>
+
+        <div class="mode-label">Choose Enhancement Mode</div>
+        <div class="mode-grid" id="mode-grid">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="sliders-row">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Sharpness</span>
+              <span class="slider-value" id="sharpness-val">70</span>
+            </div>
+            <input type="range" id="sharpness" min="0" max="100" value="70" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Contrast</span>
+              <span class="slider-value" id="contrast-val">60</span>
+            </div>
+            <input type="range" id="contrast" min="0" max="100" value="60" />
+          </div>
+        </div>
+
+        <button class="btn-enhance" id="enhance-btn">
+          ✦ Enhance with AI
+        </button>
+
+        <div class="error-notice" id="error-notice">
+          <span class="err-icon">⚠</span>
+          <span id="error-msg">Something went wrong. Please try again.</span>
+        </div>
+      </div>
+
+      <!-- Processing Overlay -->
+      <div class="processing-overlay" id="processing-overlay">
+        <div class="ai-spinner"></div>
+        <div class="processing-title">AI is enhancing your photo...</div>
+        <div class="processing-sub" id="progress-label">Preparing image...</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="progress-steps">
+          <div class="step-item active">
+            <div class="step-dot"></div>
+            Upload
+          </div>
+          <div class="step-item">
+            <div class="step-dot"></div>
+            Process
+          </div>
+          <div class="step-item">
+            <div class="step-dot"></div>
+            Enhance
+          </div>
+          <div class="step-item">
+            <div class="step-dot"></div>
+            Complete
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="result-panel" id="result-panel">
+        <div class="result-header">
+          <div class="result-title">
+            Result
+            <span class="result-badge">Enhanced</span>
+          </div>
+          <div class="result-actions">
+            <button class="btn-secondary" id="try-again-btn">↩ New Photo</button>
+            <button class="btn-download" id="download-btn">⬇ Download</button>
+          </div>
+        </div>
+
+        <div class="compare-container">
+          <div class="compare-images">
+            <div class="compare-side">
+              <div class="compare-label">Original</div>
+              <img class="compare-img" id="original-img" src="" alt="Original photo" />
+            </div>
+            <div class="compare-side">
+              <div class="compare-label enhanced">AI Enhanced</div>
+              <img class="compare-img" id="enhanced-img" src="" alt="Enhanced photo" style="display:none" />
+              <div class="placeholder-side" id="enhanced-placeholder">
+                <span>✦</span>
+                Enhanced result will appear here
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-scale">2x</div>
+            <div class="stat-label">Resolution Scale</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-mode">Face Restore</div>
+            <div class="stat-label">Mode Used</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-time">—</div>
+            <div class="stat-label">Processing Time</div>
+          </div>
+        </div>
+      </div>
+
+
+
+    </div>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section class="how-section" id="how">
+      <div class="how-inner">
+        <div class="section-label">Process</div>
+        <div class="section-title">How it works</div>
+        <div class="steps-row">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-title">Upload Photo</div>
+            <div class="step-desc">Drag and drop or browse any JPG, PNG or WEBP photo from your device.</div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-title">Choose Mode</div>
+            <div class="step-desc">Select Face Restore, Upscale, Deblur, Denoise or other AI modes.</div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-title">AI Enhances</div>
+            <div class="step-desc">Our AI models (GFPGAN, Real-ESRGAN) process your photo in seconds.</div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <div class="step-title">Download</div>
+            <div class="step-desc">Compare before and after, then download the high-res enhanced result.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="features-section" id="features">
+      <div class="section-label">Capabilities</div>
+      <div class="section-title">What picify AI can do</div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🧑</div>
+          <div class="feature-title">Face Restoration</div>
+          <div class="feature-desc">Restore blurry, pixelated or damaged faces in old and low-quality photos using GFPGAN v1.4.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <div class="feature-title">4x Upscaling</div>
+          <div class="feature-desc">Boost resolution up to 4x with Real-ESRGAN, recovering fine texture and sharp edges.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💫</div>
+          <div class="feature-title">Deblur &amp; Sharpen</div>
+          <div class="feature-desc">Remove motion blur, camera shake and out-of-focus softness from any image.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <div class="feature-title">Colorization</div>
+          <div class="feature-desc">Bring black-and-white or faded photos back to life with realistic AI-generated color.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌟</div>
+          <div class="feature-title">Noise Reduction</div>
+          <div class="feature-desc">Eliminate grain, compression artifacts and digital noise for cleaner results.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⬇</div>
+          <div class="feature-title">Download Instantly</div>
+          <div class="feature-desc">Export your enhanced photo as a high-quality JPEG directly to your device. No account needed.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <div class="footer-logo">✦ picify AI</div>
+      <div>picfy AI-powered photo enhancement — Replicate API + GFPGAN + Real-ESRGAN</div>
+      <div>&copy; 2026 picify AI. All rights reserved.</div>
+    </footer>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+  </body>
+</html>

@@ -1,0 +1,9 @@
+@echo off
+cd /d "%~dp0"
+echo Starting Picify AI backend server...
+start "Picify AI Server" cmd /k "node server.js"
+echo Waiting for server to start...
+timeout /t 2 >nul
+echo Opening Picify AI in browser...
+start http://localhost:3000
+exit
